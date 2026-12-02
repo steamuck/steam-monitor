@@ -8,5 +8,9 @@ Type=oneshot
 User=steam-monitor
 Group=steam-monitor
 WorkingDirectory=/opt/steam-monitor
+Environment=HOME=/opt/steam-monitor
+Environment=GIT_CONFIG_NOSYSTEM=1
+Environment=GIT_CONFIG_GLOBAL=/dev/null
+Environment=GIT_TERMINAL_PROMPT=0
 ExecStart=/opt/steam-monitor/scripts/run-pipeline.sh
 Nice=10

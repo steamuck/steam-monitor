@@ -48,6 +48,13 @@ pick_python() {
 PY="$(pick_python)"
 
 export GIT_TERMINAL_PROMPT=0
+# /etc/gitconfig is often mode 600. Opening it as the service user
+# makes git exit 128 before any network call. Identity, safe.directory
+# and the credential helper are passed with -c.
+export HOME="$ROOT"
+export GIT_CONFIG_NOSYSTEM=1
+export GIT_CONFIG_GLOBAL=/dev/null
+unset XDG_CONFIG_HOME || true
 
 git_cmd() {
   git -C "$ROOT" \

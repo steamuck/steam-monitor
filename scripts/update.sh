@@ -55,14 +55,23 @@ exec 9>"$STEAM_MONITOR_ROOT/.pipeline.lock"
 flock 9
 
 if [[ -d "$STEAM_MONITOR_ROOT/.git" ]]; then
+  # Same reason as run-pipeline.sh: the service user must not open /etc/gitconfig.
+  service_git_env=(
+    env
+    "HOME=$STEAM_MONITOR_ROOT"
+    "STEAM_MONITOR_TOKEN_FILE=$STEAM_MONITOR_ROOT/.github_token"
+    GIT_TERMINAL_PROMPT=0
+    GIT_CONFIG_NOSYSTEM=1
+    GIT_CONFIG_GLOBAL=/dev/null
+  )
   runuser -u "$STEAM_MONITOR_USER" -- \
-    env STEAM_MONITOR_TOKEN_FILE="$STEAM_MONITOR_ROOT/.github_token" \
-        GIT_TERMINAL_PROMPT=0 \
+    "${service_git_env[@]}" \
     git -C "$STEAM_MONITOR_ROOT" \
       -c safe.directory="$STEAM_MONITOR_ROOT" \
       -c "credential.helper=!$STEAM_MONITOR_ROOT/scripts/git-credential.sh" \
       fetch origin "$STEAM_MONITOR_BRANCH"
   runuser -u "$STEAM_MONITOR_USER" -- \
+    "${service_git_env[@]}" \
     git -C "$STEAM_MONITOR_ROOT" \
       -c safe.directory="$STEAM_MONITOR_ROOT" \
       merge --ff-only "origin/$STEAM_MONITOR_BRANCH"
