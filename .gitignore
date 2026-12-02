@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+bins/
+.github_token
+.install.env
+.python
+.interval
+.pipeline.lock
+*.log
+skips.txt
+issue_body.md

@@ -1,0 +1,8 @@
+[Unit]
+Description=Fast-forward steam-monitor and refresh systemd units
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/steam-monitor/scripts/update.sh --noninteractive

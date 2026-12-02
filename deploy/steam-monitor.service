@@ -1,0 +1,12 @@
+[Unit]
+Description=Publish Steam pattern and IPC TOMLs
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=steam-monitor
+Group=steam-monitor
+WorkingDirectory=/opt/steam-monitor
+ExecStart=/opt/steam-monitor/scripts/run-pipeline.sh
+Nice=10
