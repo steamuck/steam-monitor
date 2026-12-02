@@ -1,5 +1,6 @@
 __pycache__/
 *.py[cod]
+.github/
 bins/
 .github_token
 .install.env
