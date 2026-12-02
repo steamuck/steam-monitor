@@ -1,6 +1,7 @@
 __pycache__/
 *.py[cod]
-.github/
+.github/*
+!.github/FUNDING.yml
 bins/
 .github_token
 .install.env
