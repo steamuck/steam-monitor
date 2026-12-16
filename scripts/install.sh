@@ -68,6 +68,7 @@ ensure_python() {
 PY="$(ensure_python)"
 printf '%s\n' "$PY" > "$STEAM_MONITOR_ROOT/.python"
 c_ok "Python: $PY"
+ensure_capstone "$PY" || exit 1
 
 if ! id "$STEAM_MONITOR_USER" >/dev/null 2>&1; then
   useradd --system --home-dir "$STEAM_MONITOR_ROOT" --shell /usr/sbin/nologin "$STEAM_MONITOR_USER"

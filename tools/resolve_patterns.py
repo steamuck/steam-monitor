@@ -1053,6 +1053,14 @@ def cmd_survey(args):
 
 def cmd_resolve(args):
     from hashlib import sha256
+    # Ctx.direct_callees / pdata_chunks return nothing without capstone, which
+    # surfaces as a misleading "0 DepotLicenseGate cands". Fail on the cause.
+    try:
+        import capstone  # noqa: F401
+    except ImportError:
+        print(f"FAIL capstone: module missing for {sys.executable}; "
+              f"run: {sys.executable} -m pip install capstone")
+        return 1
     dll = Path(args.dll)
     ctx = Ctx(dll)
     found, failed = resolve(ctx, args.side)

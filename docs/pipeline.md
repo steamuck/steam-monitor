@@ -50,6 +50,10 @@ Blocked-run triage notes:
   45 8B F0 4C`, 288 bytes) while the RVA wanders, so a byte-signature scan
   for that exact prologue is the fallback worth trying before touching the
   call-graph rule.
+  First check the publisher's Python has `capstone`: the rule disassembles
+  with it, and without it every fragment yields no callees, so the rule
+  reports `0 DepotLicenseGate cands` on any build. `resolve` now fails up
+  front with `FAIL capstone` instead; `install.sh` / `update.sh` install it.
 
 No TOMLs are shipped or fetched — every hook derives from the DLLs alone.
 `tools/migrate_patterns.py` is a seed-era analysis aid, not in the pipeline.

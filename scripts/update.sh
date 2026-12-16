@@ -23,6 +23,13 @@ if [[ -f "$STEAM_MONITOR_ROOT/.install.env" ]]; then
   source "$STEAM_MONITOR_ROOT/.install.env"
 fi
 
+# Older installs never got capstone; the hourly self-update heals them.
+PY="python3"
+if [[ -s "$STEAM_MONITOR_ROOT/.python" ]]; then
+  PY="$(tr -d '\r\n' < "$STEAM_MONITOR_ROOT/.python")"
+fi
+ensure_capstone "$PY" || c_warn "capstone yok: DepotLicenseGate çözülemez, yayın bloklanır"
+
 apply_units() {
   local unit
   install -d /etc/systemd/system /usr/local/bin

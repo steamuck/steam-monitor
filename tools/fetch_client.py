@@ -178,8 +178,11 @@ def main() -> int:
             # 同一组 DLL 可能已被另一个通道发布过（stable 与 beta 常同步指向同一个
             # build）。此时 TOML 早已存在，只需把新版本号补进记录，让按版本号查询
             # 能对上，不必再走一遍解析与提交。
+            # versions.json is written before resolve runs, so a build whose
+            # resolve failed is already recorded there. Only a twin whose TOMLs
+            # really exist may skip resolve; otherwise it is never retried.
             twin = find_by_shas(shas, versions)
-            if twin is not None:
+            if twin is not None and not needs_publish(list(shas.values()), args.published_shas):
                 print(
                     f"identical DLLs already published as {twin}, "
                     f"recording {version} ({channel}) without republishing"

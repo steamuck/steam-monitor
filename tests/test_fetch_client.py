@@ -331,7 +331,8 @@ class FetchMainTests(unittest.TestCase):
                 ["--channels", "stable", "--versions-file", str(vfile)],
             )
             self.assertEqual(code, 0)
-            published = json.loads(vfile.read_text())["111"]["steamclient64.dll"]
+            entry = json.loads(vfile.read_text())["111"]
+            published = [entry["steamclient64.dll"], entry["SteamUI.dll"]]
 
             # beta 版本号不同但 DLL 完全相同，已发布的 SHA 集合覆盖它
             code, _ = self._run(
@@ -340,7 +341,7 @@ class FetchMainTests(unittest.TestCase):
                 [
                     "--channels", "beta",
                     "--versions-file", str(vfile),
-                    "--published-shas", published,
+                    "--published-shas", *published,
                 ],
             )
             self.assertEqual(code, 3)
@@ -349,6 +350,30 @@ class FetchMainTests(unittest.TestCase):
             self.assertEqual(versions["999"]["channel"], "beta")
             # 没有下载任何二进制，bins/beta 不应被创建
             self.assertFalse((tmp / "bins" / "beta").exists())
+
+    def test_recorded_but_unpublished_twin_is_resolved_again(self):
+        # A failed resolve leaves the build in versions.json with no TOMLs.
+        # The next run must re-fetch it, not call it "already published".
+        import json
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            vfile = tmp / "versions.json"
+            code, _ = self._run(
+                tmp,
+                [self._manifest("111"), self._zip("same")],
+                ["--channels", "beta", "--versions-file", str(vfile)],
+            )
+            self.assertEqual(code, 0)
+
+            code, _ = self._run(
+                tmp,
+                [self._manifest("112"), self._zip("same")],
+                ["--channels", "beta", "--versions-file", str(vfile)],
+            )
+            self.assertEqual(code, 0)
+            self.assertEqual(json.loads(vfile.read_text())["112"]["channel"], "beta")
 
     def test_stable_wins_over_beta_for_same_version(self):
         # stable 与 beta 指向同一个 build 时，两个通道的版本号相同。

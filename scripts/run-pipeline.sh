@@ -66,7 +66,8 @@ git_cmd() {
 }
 
 publish_branch() {
-  if ! git_cmd pull --rebase origin "$BRANCH"; then
+  # --autostash: a stray local edit (chmod, CRLF) must not block every publish.
+  if ! git_cmd pull --rebase --autostash origin "$BRANCH"; then
     git_cmd rebase --abort || true
     echo "ERR: origin/$BRANCH ile rebase çakıştı, bu tur itilmedi" >&2
     exit 1

@@ -21,6 +21,25 @@ need_root() {
   fi
 }
 
+# resolve_patterns.py needs capstone (DepotLicenseGate call-graph rule).
+# Without it that rule silently finds 0 candidates and the publish blocks.
+ensure_capstone() {
+  local py="$1"
+  "$py" -c 'import capstone' 2>/dev/null && return 0
+  c_info "capstone kuruluyor ($py)"
+  apt-get update -y >/dev/null 2>&1 || true
+  apt-get install -y python3-capstone >/dev/null 2>&1 || true
+  "$py" -c 'import capstone' 2>/dev/null && return 0
+  apt-get install -y python3-pip >/dev/null 2>&1 || true
+  "$py" -m pip install --break-system-packages capstone \
+    || "$py" -m pip install capstone || true
+  if ! "$py" -c 'import capstone' 2>/dev/null; then
+    c_err "capstone kurulamadı. Elle: sudo $py -m pip install --break-system-packages capstone"
+    return 1
+  fi
+  c_ok "capstone hazır"
+}
+
 _ask_tty() {
   local silent=0
   if [[ "${1:-}" == "-s" ]]; then
