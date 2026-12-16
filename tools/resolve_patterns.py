@@ -188,7 +188,15 @@ def p2_runframe(ctx, appid):
     prev = ctx.entries[i - 1]
     if ctx.func_size(prev) > 0x20:
         return None, f"RunFrame prev too big {prev:#x}"
-    return prev, None
+    # The prologue can be split into adjacent .pdata fragments with no chain
+    # record (1797451042: 0x703630 "mov rax, rsp" | 0x703639 "mov [rax+10h],
+    # rbx" ...). A hook on a later fragment crashes Steam, so step back to the
+    # tiny fragment that falls through into it.
+    j = i - 1
+    while j > 0 and ctx.func_size(ctx.entries[j - 1]) <= 0x20 \
+            and ctx.entries[j] in ctx.pdata_chunks(ctx.entries[j - 1], max_chunks=1):
+        j -= 1
+    return ctx.entries[j], None
 
 
 def p2_rf32(ctx, F):

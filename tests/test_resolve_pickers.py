@@ -277,6 +277,24 @@ class TestSteamUiPickers(unittest.TestCase):
                     callees={0xD002: {0xD003}}, sizes={0xD001: 0x16})
         self.assertEqual(rp.p2_runframe(ctx, 0xD003), (0xD001, None))
 
+    def _split_ctx(self, falls_through):
+        # 0xD000 "mov rax, rsp; push r15; sub rsp" | 0xD001 "mov [rax+10h], rbx"
+        ctx = mkctx(entries=[0xD000, 0xD001, 0xD002],
+                    rstrings={0xD002: list(rp.COLDWANT)},
+                    callees={0xD002: {0xD003}},
+                    sizes={0xD000: 0x9, 0xD001: 0x1B})
+        ctx.pdata_chunks = lambda f, max_chunks=12: (
+            [f, 0xD001] if falls_through and f == 0xD000 else [f])
+        return ctx
+
+    def test_runframe_split_prologue_steps_back(self):
+        self.assertEqual(rp.p2_runframe(self._split_ctx(True), 0xD003),
+                         (0xD000, None))
+
+    def test_runframe_ended_neighbour_is_not_joined(self):
+        self.assertEqual(rp.p2_runframe(self._split_ctx(False), 0xD003),
+                         (0xD001, None))
+
     def test_shouldshow(self):
         F, B, T1, T2, S = 0xE010, 0xE020, 0xE011, 0xE012, 0xE013
         ctx = mkctx(callees={F: {T1, T2}, B: {F, S}, S: {T1}},
